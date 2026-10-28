@@ -106,6 +106,16 @@ document.addEventListener('change', e => {
   if (e.target.id === 'catF') { S.catF = e.target.value; render(); scrollAll(); }
   if (e.target.id === 'ageF') { S.ageF = e.target.value; render(); scrollAll(); }
 });
+document.addEventListener('input', e => {
+  if (e.target.matches('#qList [data-f="opts"]')) {
+    const row = e.target.closest('.qrow'), select = row.querySelector('[data-f="correct"]');
+    const selected = select.selectedOptions[0]?.textContent;
+    const options = e.target.value.split('\n').map(s => s.trim()).filter(Boolean);
+    const selectedIndex = Math.max(0, options.indexOf(selected));
+    select.replaceChildren(...options.map((text, i) => new Option(text, String(i), false, i === selectedIndex)));
+    select.disabled = options.length === 0;
+  }
+});
 
 /* ---------- forms ---------- */
 document.addEventListener('submit', async e => {
@@ -120,11 +130,19 @@ document.addEventListener('submit', async e => {
     }
     if (f.id === 'fLesson') {
       busy(true);
-      const quizzes = [...document.querySelectorAll('#qList .qrow')].map(r => {
+      const quizzes = [];
+      for (const r of document.querySelectorAll('#qList .qrow')) {
         const g = k => r.querySelector('[data-f="' + k + '"]').value;
         const opts = g('opts').split('\n').map(s => s.trim()).filter(Boolean);
-        return { at: Math.max(0, +g('at') || 0), q: g('q').trim(), opts, correct: Math.min(opts.length - 1, Math.max(0, (+g('correct') || 1) - 1)) };
-      }).filter(q => q.q && q.opts.length >= 2).sort((a, b) => a.at - b.at);
+        const q = g('q').trim();
+        if (!q && !opts.length) continue;
+        const correct = Number(g('correct'));
+        if (!q || opts.length < 2 || !Number.isInteger(correct) || correct < 0 || correct >= opts.length) {
+          busy(false); toast(t('quizNeedsQuestionAndAnswers')); return;
+        }
+        quizzes.push({ at: Math.max(0, +g('at') || 0), q, opts, correct });
+      }
+      quizzes.sort((a, b) => a.at - b.at);
       const file = $('lv').files[0];
       if (file) toast(t('uploading'));
       await api.saveLesson({ courseId: f.dataset.cid, lessonId: f.dataset.lid, en: $('le').value.trim(), ar: $('la').value.trim() || $('le').value.trim(), dur: +$('ld').value || 30, quizzes, file });
