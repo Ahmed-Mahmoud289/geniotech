@@ -30,6 +30,7 @@ export async function mountPlayer() {
   if (!document.getElementById('media')) return; // user navigated away while loading
 
   const answered = new Set();
+  let currentQuiz = null;
   let finished = false;
   const P = { dur: l.dur || 30, t: 0, playing: false, el: null, timer: null };
   PL = P;
@@ -78,8 +79,9 @@ export async function mountPlayer() {
     P.t = to; if (P.el) P.el.currentTime = to; setUi();
   };
   function check() {
+    if (currentQuiz) return;
     const q = quizzes.filter(x => !answered.has(x.id) && P.t >= x.at).sort((a, b) => a.at - b.at)[0];
-    if (q) { answered.add(q.id); pause(); ask(q); }
+    if (q) { currentQuiz = q; pause(); ask(q); }
   }
   function ask(q) {
     const layer = document.getElementById('quizLayer');
@@ -87,20 +89,43 @@ export async function mountPlayer() {
     layer.querySelectorAll('.opt').forEach(b => (b.onclick = async () => {
       layer.querySelectorAll('.opt').forEach(x => (x.disabled = true));
       let res;
-      try { res = await answerQuiz(q.id, +b.dataset.i); } catch (e) { toast(t('errGeneric')); layer.innerHTML = ''; play(); return; }
-      layer.querySelectorAll('.opt').forEach((x, j) => {
-        if (j === res.correct) x.classList.add('right'); else if (x === b) x.classList.add('wrong');
-      });
-      try { await refreshProgress(sid); } catch (e) {}
-      const xb = document.getElementById('xpb'); if (xb) xb.textContent = '★ ' + xpOf(sid, c.id).earned + ' ' + t('xp');
-      document.getElementById('fb').innerHTML = `<div class="fb" style="color:var(--${res.ok ? 'ok' : 'bad'})">${res.ok ? t('correct') : t('wrong')}</div><button class="btn red" id="cont">${t('continueV')} ${arrow()}</button>`;
-      document.getElementById('cont').onclick = () => { layer.innerHTML = ''; play(); };
+      try { res = await answerQuiz(q.id, +b.dataset.i); }
+      catch (e) {
+        console.error(e); toast(t('errGeneric'));
+        layer.querySelectorAll('.opt').forEach(x => (x.disabled = false));
+        return;
+      }
+      if (res.ok) {
+        answered.add(q.id); currentQuiz = null;
+        try { await refreshProgress(sid); }
+        catch (e) { console.error(e); toast(t('errGeneric')); }
+        const xb = document.getElementById('xpb'); if (xb) xb.textContent = '★ ' + xpOf(sid, c.id).earned + ' ' + t('xp');
+        document.getElementById('fb').innerHTML = `<div class="fb" style="color:var(--ok)">${t('correct')}</div><button class="btn red" id="cont">${t('continueV')} ${arrow()}</button>`;
+        document.getElementById('cont').onclick = () => { layer.innerHTML = ''; play(); };
+      } else {
+        toast(t('wrongRewatch'));
+        document.getElementById('fb').innerHTML = `<div class="fb" role="alert" style="color:var(--bad)">${t('wrongRewatch')}</div><button class="btn red" id="rewatch">${t('watchAgain')}</button>`;
+        document.getElementById('rewatch').onclick = () => {
+          layer.innerHTML = ''; currentQuiz = null;
+          P.t = Math.max(0, q.at - 5);
+          if (P.el) P.el.currentTime = P.t;
+          setUi(); play();
+        };
+      }
     }));
   }
   async function finish() {
-    if (finished) return; finished = true; pause();
+    if (finished) return;
+    const pending = quizzes.filter(q => !answered.has(q.id)).sort((a, b) => a.at - b.at)[0];
+    if (pending) {
+      P.t = Math.min(pending.at, P.dur);
+      if (P.el) P.el.currentTime = P.t;
+      setUi(); pause(); currentQuiz = pending; ask(pending); return;
+    }
+    finished = true; pause();
     const wasDone = !!cprog(sid, c.id).completedAt;
-    try { await completeLesson(l.id); await refreshProgress(sid); } catch (e) { toast(t('errGeneric')); return; }
+    try { await completeLesson(l.id); await refreshProgress(sid); }
+    catch (e) { finished = false; console.error(e); toast(t('errGeneric')); return; }
     const cp = cprog(sid, c.id), nx = c.lessons[c.lessons.findIndex(x => x.id === l.id) + 1];
     const xb = document.getElementById('xpb'); if (xb) xb.textContent = '★ ' + xpOf(sid, c.id).earned + ' ' + t('xp');
     document.getElementById('after').innerHTML = `<div class="card"><div class="row sp"><b>${t('lessonDone').replace(/\s*[+‏]+\s*\d+.*$/, '')}</b><span class="xpbadge">★ ${xpOf(sid, c.id).earned} / ${xpOf(sid, c.id).target}</span></div>
