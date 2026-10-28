@@ -41,7 +41,7 @@ async function doLogin(f) {
   const username = f.u.value.trim(), password = f.p.value, child = f.c ? f.c.value.trim().toLowerCase() : '';
   const bad = msg => { S.err = msg; paint(); };
   let authUser;
-  try { authUser = await api.signIn(username, password); } catch (e) { return bad(t('badLogin') + ' [' + e.message + ']'); }
+  try { authUser = await api.signIn(username, password); } catch (e) { return bad(t('badLogin') + ' [' + e.message + '] @ ' + api.supaUrl); }
   const profile = await api.myProfile(authUser.id);
   if (!profile) { await api.signOut(); return bad(t('badLogin') + ' [no profile row for this user]'); }
   if (profile.role !== S.role) { await api.signOut(); return bad(t('badLogin') + ' [this account is: ' + profile.role + ']'); }
