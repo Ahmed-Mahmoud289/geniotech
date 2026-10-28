@@ -132,7 +132,7 @@ export async function getQuizzes(lid) {
 }
 export async function answerQuiz(qid, choice) {
   const r = must(await sb.rpc('submit_quiz_answer', { p_quiz: qid, p_choice: choice }))[0];
-  return { ok: r.is_correct, correct: r.correct_index };
+  return { ok: r.is_correct };
 }
 export async function completeLesson(lid) {
   return must(await sb.rpc('complete_lesson', { p_lesson: lid }))[0].course_done;
