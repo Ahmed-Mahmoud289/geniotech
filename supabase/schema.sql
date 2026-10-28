@@ -49,8 +49,8 @@ create table public.quizzes (
   lesson_id uuid not null references public.lessons(id) on delete cascade,
   at_second int not null check (at_second >= 0),
   question text not null,
-  options jsonb not null check (jsonb_typeof(options) = 'array'),
-  correct_index int not null check (correct_index >= 0)
+  options jsonb not null check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) >= 2),
+  correct_index int not null check (correct_index >= 0 and correct_index < jsonb_array_length(options))
 );
 
 create table public.enrollments (
@@ -131,9 +131,9 @@ $$ select q.id, q.at_second, q.question, q.options from public.quizzes q
           where e.student_id = auth.uid() and e.course_id = l.course_id))
    order by q.at_second $$;
 
--- Answer once; returns the verdict and the correct index immediately after answering.
+-- Answers are retryable until correct; never return the correct answer to students.
 create function public.submit_quiz_answer(p_quiz uuid, p_choice int)
-returns table (is_correct boolean, correct_index int)
+returns table (is_correct boolean)
 language plpgsql security definer set search_path = public as $$
 declare q record;
 begin
@@ -142,10 +142,13 @@ begin
   if not found then raise exception 'quiz not found'; end if;
   if not exists (select 1 from public.enrollments where student_id = auth.uid() and course_id = q.course_id) then
     raise exception 'not enrolled'; end if;
-  insert into public.quiz_attempts (student_id, quiz_id, choice, is_correct)
+  if p_choice < 0 or p_choice >= jsonb_array_length(q.options) then raise exception 'invalid choice'; end if;
+  insert into public.quiz_attempts as existing (student_id, quiz_id, choice, is_correct)
   values (auth.uid(), p_quiz, p_choice, p_choice = q.correct_index)
-  on conflict (student_id, quiz_id) do nothing;
-  return query select a.is_correct, q.correct_index from public.quiz_attempts a
+  on conflict (student_id, quiz_id) do update
+    set choice = excluded.choice, is_correct = excluded.is_correct, answered_at = now()
+    where not existing.is_correct;
+  return query select a.is_correct from public.quiz_attempts a
     where a.student_id = auth.uid() and a.quiz_id = p_quiz;
 end $$;
 
@@ -159,6 +162,11 @@ begin
   select course_id into cid from public.lessons where id = p_lesson;
   if not exists (select 1 from public.enrollments where student_id = auth.uid() and course_id = cid) then
     raise exception 'not enrolled'; end if;
+  if exists (
+    select 1 from public.quizzes q
+    left join public.quiz_attempts a on a.quiz_id = q.id and a.student_id = auth.uid()
+    where q.lesson_id = p_lesson and coalesce(a.is_correct, false) = false
+  ) then raise exception 'quizzes incomplete'; end if;
   insert into public.lesson_progress (student_id, lesson_id) values (auth.uid(), p_lesson) on conflict do nothing;
   select count(*) into total from public.lessons where course_id = cid;
   select count(*) into done from public.lesson_progress lp join public.lessons l on l.id = lp.lesson_id
