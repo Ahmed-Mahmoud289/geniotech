@@ -18,7 +18,7 @@ Use only the **anon public** key in `.env`. Never put the service-role key in th
 1. Create a project at supabase.com.
 2. SQL Editor: run `supabase/schema.sql` (tables, security rules, private video bucket).
    Optional: run `supabase/seed.sql` for sample courses.
-   (If you already ran the schema from chat, run `supabase/migrations/002_fix_xp_view.sql` and `003_public_catalog.sql` instead.)
+   (If you already ran an earlier schema, run the unapplied migrations, including `supabase/migrations/004_retryable_quiz_gating.sql` for retryable questions and lesson completion gating.)
 3. Authentication > Providers > Email: turn **off** "Confirm email".
 4. Create the first admin:
    - Authentication > Users > Add user: email `admin@geniotech.app`, a strong password, tick "Auto confirm".
