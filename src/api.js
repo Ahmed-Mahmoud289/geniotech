@@ -40,7 +40,7 @@ const isStaffRole = r => r === 'admin' || r === 'teacher';
 /* ---------- auth ---------- */
 export async function signIn(username, password) {
   const { data, error } = await sb.auth.signInWithPassword({ email: emailOf(username), password });
-  if (error) throw new Error('bad-login');
+  if (error) throw new Error(error.message);
   return data.user;
 }
 export const signOut = async () => { await sb.auth.signOut(); DB.users = []; DB.courses = []; DB.progress = {}; };
@@ -49,7 +49,8 @@ export async function sessionUser() {
   return data.session ? data.session.user : null;
 }
 export async function myProfile(id) {
-  const { data } = await sb.from('profiles').select('*').eq('id', id).single();
+  const { data, error } = await sb.from('profiles').select('*').eq('id', id).single();
+  if (error) console.error('profile lookup failed', error);
   return data ? { id: data.id, username: data.username, name: data.full_name, role: data.role, age: data.age } : null;
 }
 export async function verifyChild(username) {
