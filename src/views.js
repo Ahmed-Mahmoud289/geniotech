@@ -172,9 +172,10 @@ export function mCourse(id){
 }
 export function qRow(q){
   const opts=q&&Array.isArray(q.opts)?q.opts:[];
-  return `<div class="qrow"><div class="two"><div class="field"><label>${t('atTime')}</label><input type="number" min="0" data-f="at" value="${q?q.at:10}"></div><div class="field"><label>${t('correctL')}</label><input type="number" min="1" data-f="correct" value="${q?q.correct+1:1}"></div></div>
+  return `<div class="qrow"><div class="field" style="max-width:220px"><label>${t('atTime')}</label><input type="number" min="0" data-f="at" value="${q?q.at:10}"></div>
    <div class="field"><label>${t('question')}</label><input data-f="q" value="${esc(q?tx(q.q):'')}"></div>
    <div class="field"><label>${t('optionsL')}</label><textarea rows="3" data-f="opts">${esc(opts.join('\n'))}</textarea></div>
+   <div class="field"><label>${t('correctL')}</label><select data-f="correct" ${opts.length?'':'disabled'}>${opts.map((o,i)=>`<option value="${i}" ${q&&q.correct===i?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
    <button class="btn danger sm" type="button" data-act="rm-q">${t('del')}</button></div>`;
 }
 export function mLesson(cid,lid){
