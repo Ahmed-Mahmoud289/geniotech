@@ -1,8 +1,13 @@
 // Everything that talks to Supabase lives here. UI files only call these functions.
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Clean the values: trim spaces and quotes, and keep only https://xxxx.supabase.co (drops any /rest/v1/ or trailing slash).
+const clean = v => String(v || '').trim().replace(/^["']|["']$/g, '').trim();
+const rawUrl = clean(import.meta.env.VITE_SUPABASE_URL);
+let url = rawUrl;
+try { url = new URL(rawUrl).origin; } catch (e) {}
+const key = clean(import.meta.env.VITE_SUPABASE_ANON_KEY);
+export const supaUrl = url;
 export const configured = !!(url && key && !url.includes('YOUR-PROJECT'));
 export const sb = configured ? createClient(url, key) : null;
 
