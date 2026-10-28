@@ -162,8 +162,6 @@ th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;
 .quiz h4{font-size:1.05rem;margin-bottom:.8rem}
 .quiz .opt{display:block;width:100%;text-align:start;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:.6rem .8rem;margin-bottom:.5rem;cursor:pointer}
 .quiz .opt:hover:not([disabled]){border-color:var(--navy)}
-.quiz .opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
-.quiz .opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 .quiz .fb{margin-block:.5rem .8rem;font-weight:700}
 .toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:50;pointer-events:none}
 .toast span{background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:12px;font-weight:600;box-shadow:var(--shadow)}
