@@ -172,7 +172,7 @@ export function mCourse(id){
 }
 export function qRow(q){
   const opts=q&&Array.isArray(q.opts)?q.opts:[];
-  return `<div class="qrow"><div class="field" style="max-width:220px"><label>${t('atTime')}</label><input type="number" min="0" data-f="at" value="${q?q.at:10}"></div>
+  return `<div class="qrow"><div class="field" style="max-width:220px"><label>${t('atTime')}</label><input type="number" min="0" step="1" data-f="at" value="${q?q.at:10}"></div>
    <div class="field"><label>${t('question')}</label><input data-f="q" value="${esc(q?tx(q.q):'')}"></div>
    <div class="field"><label>${t('optionsL')}</label><textarea rows="3" data-f="opts">${esc(opts.join('\n'))}</textarea></div>
    <div class="field"><label>${t('correctL')}</label><select data-f="correct" ${opts.length?'':'disabled'}>${opts.map((o,i)=>`<option value="${i}" ${q&&q.correct===i?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
