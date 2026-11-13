@@ -5,7 +5,12 @@ import { getCourse, cprog, xpOf, pct, studentById, prog, touchLast, getQuizzes, 
 import { esc, ic, arrow, fmtDate, fmtTime, toast } from './ui.js';
 
 let PL = null;
-export function stopPlayer() { if (PL) { clearInterval(PL.timer); PL = null; } }
+export function stopPlayer() {
+  if (!PL) return;
+  clearInterval(PL.timer);
+  if (PL.frame !== null) cancelAnimationFrame(PL.frame);
+  PL = null;
+}
 
 export function learnView() {
   const c = getCourse(S.cid), l = c && c.lessons.find(x => x.id === S.lid);
@@ -39,7 +44,7 @@ export async function mountPlayer() {
   let currentQuiz = null;
   let quizTimeError = false;
   let finished = false;
-  const P = { dur: l.dur || 30, t: 0, playing: false, el: null, timer: null };
+  const P = { dur: l.dur || 30, t: 0, playing: false, pending: false, el: null, timer: null, frame: null, lastUi: 0 };
   PL = P;
   const ctl = () => `<div class="ctl"><button id="pp" aria-label="${t('play')}">${ic('play', 16)}</button><div class="track" id="trk"><i id="fill" style="width:0"></i>${quizzes.map(q => `<u style="inset-inline-start:${Math.min(98, (q.at / P.dur) * 100)}%"></u>`).join('')}</div><time id="tm">0:00 / ${fmtTime(P.dur)}</time></div>`;
   const setUi = () => {
@@ -49,6 +54,11 @@ export async function mountPlayer() {
     const b = document.getElementById('pp');
     b.innerHTML = ic(P.playing ? 'pause' : 'play', 16);
     b.setAttribute('aria-label', P.playing ? t('pause') : t('play'));
+    b.disabled = quizTimeError || !!currentQuiz || P.pending;
+  };
+  const stopVideoFrame = () => {
+    if (P.frame !== null) cancelAnimationFrame(P.frame);
+    P.frame = null;
   };
   const updateQuizMarkers = () => {
     const track = document.getElementById('trk');
@@ -71,27 +81,56 @@ export async function mountPlayer() {
       }
       setUi();
     });
-    const syncVideoTime = () => {
+    const watchVideo = now => {
+      P.frame = null;
       if (P.el.paused || currentQuiz || quizTimeError) return;
       P.t = P.el.currentTime;
-      setUi();
       check();
+      if (now - P.lastUi >= 150) {
+        P.lastUi = now;
+        setUi();
+      }
+      if (P.playing && !currentQuiz && !quizTimeError) P.frame = requestAnimationFrame(watchVideo);
     };
-    P.el.addEventListener('timeupdate', syncVideoTime);
+    P.el.addEventListener('timeupdate', () => {
+      if (P.el.paused || currentQuiz || quizTimeError) return;
+      P.t = P.el.currentTime;
+      check();
+      setUi();
+    });
     P.el.addEventListener('ended', () => finish());
     P.el.addEventListener('play', () => {
       P.playing = true;
-      clearInterval(P.timer);
-      P.timer = setInterval(syncVideoTime, 100);
+      P.lastUi = 0;
+      stopVideoFrame();
+      P.frame = requestAnimationFrame(watchVideo);
       setUi();
     });
-    P.el.addEventListener('pause', () => { P.playing = false; clearInterval(P.timer); P.timer = null; setUi(); });
+    P.el.addEventListener('pause', () => {
+      P.playing = false;
+      stopVideoFrame();
+      setUi();
+    });
   } else {
     media.innerHTML = `<div class="demo">${ic('robot', 60)}<b>${esc(tx(l.title))}</b><p>${t('demoNote')}</p></div>${ctl()}`;
   }
   const play = () => {
     if (quizTimeError) return;
-    if (P.el) P.el.play();
+    if (P.el) {
+      if (P.pending) return;
+      P.pending = true;
+      setUi();
+      P.el.play().then(() => {
+        P.pending = false;
+        setUi();
+      }).catch(e => {
+        P.pending = false;
+        P.playing = false;
+        setUi();
+        console.error(e);
+        toast(t('videoPlayFail'));
+      });
+    }
     else {
       P.playing = true; clearInterval(P.timer);
       P.timer = setInterval(() => {
@@ -103,7 +142,14 @@ export async function mountPlayer() {
     setUi();
   };
   const pause = () => { if (P.el) P.el.pause(); else { clearInterval(P.timer); P.playing = false; } setUi(); };
-  document.getElementById('pp').onclick = () => (P.playing ? pause() : play());
+  document.getElementById('pp').onclick = () => {
+    if (quizTimeError || currentQuiz) return;
+    if (P.el) {
+      if (P.el.paused) play();
+      else pause();
+    } else if (P.playing) pause();
+    else play();
+  };
   document.getElementById('trk').onclick = e => {
     const r = e.currentTarget.getBoundingClientRect();
     let f = (e.clientX - r.left) / r.width;
@@ -145,8 +191,20 @@ export async function mountPlayer() {
         document.getElementById('fb').innerHTML = `<div class="fb" style="color:var(--ok)">${t('correct')}</div><button class="btn red" id="cont">${t('continueV')} ${arrow()}</button>`;
         document.getElementById('cont').onclick = () => { layer.innerHTML = ''; play(); };
       } else {
-        document.getElementById('fb').innerHTML = `<div class="fb" role="alert" style="color:var(--bad)">${t('wrongAnswer')}</div>`;
+        const previousCheckpoint = quizzes
+          .filter(x => answered.has(x.id) && x.at < q.at)
+          .sort((a, b) => b.at - a.at)[0];
+        document.getElementById('fb').innerHTML = `<div class="fb" role="alert" style="color:var(--bad)">${t('wrongAnswer')}</div><button class="btn line" id="review">${t('reviewFromCheckpoint')}</button>`;
         layer.querySelectorAll('.opt').forEach(x => (x.disabled = false));
+        document.getElementById('review').onclick = () => {
+          const checkpoint = previousCheckpoint ? previousCheckpoint.at : 0;
+          currentQuiz = null;
+          layer.innerHTML = '';
+          P.t = checkpoint;
+          if (P.el) P.el.currentTime = checkpoint;
+          setUi();
+          play();
+        };
       }
     }));
   }
