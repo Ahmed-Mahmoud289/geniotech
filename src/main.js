@@ -137,10 +137,14 @@ document.addEventListener('submit', async e => {
         const q = g('q').trim();
         if (!q && !opts.length) continue;
         const correct = Number(g('correct'));
+        const at = Number(g('at'));
+        if (!Number.isInteger(at) || at < 0) {
+          busy(false); toast(t('quizNeedsValidTime')); return;
+        }
         if (!q || opts.length < 2 || !Number.isInteger(correct) || correct < 0 || correct >= opts.length) {
           busy(false); toast(t('quizNeedsQuestionAndAnswers')); return;
         }
-        quizzes.push({ at: Math.max(0, +g('at') || 0), q, opts, correct });
+        quizzes.push({ at, q, opts, correct });
       }
       quizzes.sort((a, b) => a.at - b.at);
       const file = $('lv').files[0];
