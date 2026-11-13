@@ -25,7 +25,13 @@ export async function mountPlayer() {
   prog(sid).last = { cid: c.id, lid: l.id, ts: new Date().toISOString() };
 
   let quizzes = [], src = null;
-  try { quizzes = await getQuizzes(l.id); } catch (e) { toast(t('quizFail')); }
+  try { quizzes = await getQuizzes(l.id); }
+  catch (e) {
+    console.error(e);
+    toast(t('quizFail'));
+    media.innerHTML = `<div class="demo"><p class="err">${t('quizFail')}</p></div>`;
+    return;
+  }
   if (l.video) { try { src = await videoUrl(l.video); } catch (e) { toast(t('videoFail')); } }
   if (!document.getElementById('media')) return; // user navigated away while loading
 
@@ -81,7 +87,13 @@ export async function mountPlayer() {
   function check() {
     if (currentQuiz) return;
     const q = quizzes.filter(x => !answered.has(x.id) && P.t >= x.at).sort((a, b) => a.at - b.at)[0];
-    if (q) { currentQuiz = q; pause(); ask(q); }
+    if (q) {
+      P.t = q.at;
+      currentQuiz = q;
+      if (P.el) P.el.currentTime = q.at;
+      pause();
+      ask(q);
+    }
   }
   function ask(q) {
     const layer = document.getElementById('quizLayer');
@@ -103,14 +115,8 @@ export async function mountPlayer() {
         document.getElementById('fb').innerHTML = `<div class="fb" style="color:var(--ok)">${t('correct')}</div><button class="btn red" id="cont">${t('continueV')} ${arrow()}</button>`;
         document.getElementById('cont').onclick = () => { layer.innerHTML = ''; play(); };
       } else {
-        toast(t('wrongRewatch'));
-        document.getElementById('fb').innerHTML = `<div class="fb" role="alert" style="color:var(--bad)">${t('wrongRewatch')}</div><button class="btn red" id="rewatch">${t('watchAgain')}</button>`;
-        document.getElementById('rewatch').onclick = () => {
-          layer.innerHTML = ''; currentQuiz = null;
-          P.t = Math.max(0, q.at - 5);
-          if (P.el) P.el.currentTime = P.t;
-          setUi(); play();
-        };
+        document.getElementById('fb').innerHTML = `<div class="fb" role="alert" style="color:var(--bad)">${t('wrongAnswer')}</div>`;
+        layer.querySelectorAll('.opt').forEach(x => (x.disabled = false));
       }
     }));
   }
