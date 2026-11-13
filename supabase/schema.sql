@@ -148,8 +148,7 @@ begin
   on conflict (student_id, quiz_id) do update
     set choice = excluded.choice, is_correct = excluded.is_correct, answered_at = now()
     where not existing.is_correct;
-  return query select a.is_correct from public.quiz_attempts a
-    where a.student_id = auth.uid() and a.quiz_id = p_quiz;
+  return query select p_choice = q.correct_index;
 end $$;
 
 -- Finish a lesson; issues the certificate when the whole course is done.
