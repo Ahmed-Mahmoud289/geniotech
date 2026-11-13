@@ -37,6 +37,7 @@ export async function mountPlayer() {
 
   const answered = new Set();
   let currentQuiz = null;
+  let quizTimeError = false;
   let finished = false;
   const P = { dur: l.dur || 30, t: 0, playing: false, el: null, timer: null };
   PL = P;
@@ -49,18 +50,47 @@ export async function mountPlayer() {
     b.innerHTML = ic(P.playing ? 'pause' : 'play', 16);
     b.setAttribute('aria-label', P.playing ? t('pause') : t('play'));
   };
+  const updateQuizMarkers = () => {
+    const track = document.getElementById('trk');
+    if (!track) return;
+    track.querySelectorAll('u').forEach((marker, i) => {
+      marker.style.insetInlineStart = `${Math.min(98, (quizzes[i].at / P.dur) * 100)}%`;
+    });
+  };
   if (src) {
     media.innerHTML = `<video id="vid" src="${esc(src)}" playsinline></video>${ctl()}`;
     P.el = document.getElementById('vid');
-    P.el.addEventListener('loadedmetadata', () => { P.dur = P.el.duration || P.dur; setUi(); });
-    P.el.addEventListener('timeupdate', () => { P.t = P.el.currentTime; setUi(); check(); });
+    P.el.addEventListener('loadedmetadata', () => {
+      P.dur = P.el.duration || P.dur;
+      updateQuizMarkers();
+      const outOfRange = quizzes.some(q => q.at >= P.dur);
+      if (outOfRange) {
+        quizTimeError = true;
+        P.el.pause();
+        document.getElementById('quizLayer').innerHTML = `<div class="quiz"><div class="box" role="alert">${t('quizTimeOutOfRange')}</div></div>`;
+      }
+      setUi();
+    });
+    const syncVideoTime = () => {
+      if (P.el.paused || currentQuiz || quizTimeError) return;
+      P.t = P.el.currentTime;
+      setUi();
+      check();
+    };
+    P.el.addEventListener('timeupdate', syncVideoTime);
     P.el.addEventListener('ended', () => finish());
-    P.el.addEventListener('play', () => { P.playing = true; setUi(); });
-    P.el.addEventListener('pause', () => { P.playing = false; setUi(); });
+    P.el.addEventListener('play', () => {
+      P.playing = true;
+      clearInterval(P.timer);
+      P.timer = setInterval(syncVideoTime, 100);
+      setUi();
+    });
+    P.el.addEventListener('pause', () => { P.playing = false; clearInterval(P.timer); P.timer = null; setUi(); });
   } else {
     media.innerHTML = `<div class="demo">${ic('robot', 60)}<b>${esc(tx(l.title))}</b><p>${t('demoNote')}</p></div>${ctl()}`;
   }
   const play = () => {
+    if (quizTimeError) return;
     if (P.el) P.el.play();
     else {
       P.playing = true; clearInterval(P.timer);
