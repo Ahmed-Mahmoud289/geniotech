@@ -5,6 +5,26 @@ import { getCourse, cprog, xpOf, pct, studentById, prog, touchLast, getQuizzes, 
 import { esc, ic, arrow, fmtDate, fmtTime, toast } from './ui.js';
 
 let PL = null;
+const fullscreenElement = () => document.fullscreenElement
+  || document.webkitFullscreenElement
+  || document.webkitCurrentFullScreenElement
+  || document.mozFullScreenElement;
+
+function syncFullscreenButton() {
+  const stage = document.getElementById('stage');
+  const button = document.getElementById('fsToggle');
+  if (!stage || !button) return;
+  const active = fullscreenElement() === stage;
+  stage.classList.toggle('is-fullscreen', active);
+  button.textContent = t(active ? 'exitFullscreen' : 'fullscreen');
+  button.setAttribute('aria-label', t(active ? 'exitFullscreen' : 'fullscreen'));
+  button.setAttribute('aria-pressed', String(active));
+}
+
+document.addEventListener('fullscreenchange', syncFullscreenButton);
+document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+document.addEventListener('mozfullscreenchange', syncFullscreenButton);
+
 export function stopPlayer() {
   if (!PL) return;
   clearInterval(PL.timer);
@@ -18,7 +38,7 @@ export function learnView() {
   const sid = S.user.id, pr = cprog(sid, c.id);
   return `<div class="wrap page"><button class="btn ghost sm" data-act="open-course" data-id="${c.id}">← ${esc(tx(c.title))}</button>
    <div class="sec-h" style="margin-top:.6rem"><h2>${esc(tx(l.title))}</h2><span class="xpbadge" id="xpb">★ ${xpOf(sid, c.id).earned} ${t('xp')}</span></div>
-   <div class="learn"><div><div class="stage" id="stage"><div id="media"></div><div id="quizLayer"></div></div><div id="after" style="margin-top:1rem"></div></div>
+   <div class="learn"><div><div class="stage" id="stage"><div id="media"></div><div id="quizLayer"></div><button class="fs-toggle" id="fsToggle" type="button" aria-label="${t('fullscreen')}" aria-pressed="false">${t('fullscreen')}</button></div><div id="after" style="margin-top:1rem"></div></div>
    <div class="card"><h3>${t('lessons')}</h3>${c.lessons.map((x, i) => `<div class="lesson-li ${pr.done.includes(x.id) ? 'done' : ''}"><span class="n">${pr.done.includes(x.id) ? '✓' : i + 1}</span><div class="t"><b>${esc(tx(x.title))}</b></div>${x.id !== l.id ? `<button class="btn line sm" data-act="learn" data-cid="${c.id}" data-lid="${x.id}">${t('open')}</button>` : '<span class="pill red">▶</span>'}</div>`).join('')}</div></div></div>`;
 }
 
@@ -26,6 +46,31 @@ export async function mountPlayer() {
   const c = getCourse(S.cid), l = c.lessons.find(x => x.id === S.lid), sid = S.user.id;
   const media = document.getElementById('media');
   if (!media) return;
+  const stage = document.getElementById('stage');
+  const fullscreenButton = document.getElementById('fsToggle');
+  if (stage && fullscreenButton) {
+    fullscreenButton.onclick = async () => {
+      const active = fullscreenElement() === stage;
+      const request = stage.requestFullscreen || stage.webkitRequestFullscreen || stage.webkitRequestFullScreen || stage.mozRequestFullScreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.mozCancelFullScreen;
+      try {
+        if (active) {
+          if (!exit) throw new Error('Fullscreen exit is not supported by this browser.');
+          await exit.call(document);
+        } else {
+          if (!request) {
+            toast(t('fullscreenUnsupported'));
+            return;
+          }
+          await request.call(stage);
+        }
+      } catch (e) {
+        console.error(e);
+        toast(t('errGeneric'));
+      }
+    };
+    syncFullscreenButton();
+  }
   touchLast(sid, c.id, l.id);
   prog(sid).last = { cid: c.id, lid: l.id, ts: new Date().toISOString() };
 
