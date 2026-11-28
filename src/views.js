@@ -22,9 +22,17 @@ export function chatWidget(){
    ${S.chatOpen?`<section class="chat-panel" aria-labelledby="chatTitle">
     <header class="chat-head"><div class="chat-brand"><span class="chat-avatar">${ic('robot',20)}</span><span><b id="chatTitle">${t('chatAssistant')}</b><small>${t('chatSetup')}</small></span></div>
      <button class="chat-close" type="button" data-act="toggle-chat" aria-label="${t('closeChat')}">×</button></header>
-    <div class="chat-content"><div class="chat-message">${t('chatWelcome')}</div></div>
-    <div class="chat-compose"><textarea rows="2" disabled aria-label="${t('chatInput')}" placeholder="${t('chatInput')}"></textarea><button class="btn red sm" type="button" disabled aria-label="${t('sendMessage')}">${ic('arrow',18)}</button>
-     <small>${t('chatSetupNote')}</small></div>
+    <div class="chat-content" aria-live="polite">
+     <div class="chat-message chat-assistant">${t('chatWelcome')}</div>
+     ${S.chatMessages.map(message=>`<div class="chat-message chat-${message.role}">${esc(message.text)}</div>`).join('')}
+     ${S.chatBusy?`<div class="chat-message chat-assistant">${t('chatThinking')}</div>`:''}
+     ${S.chatError?`<div class="chat-error" role="alert">${esc(t(S.chatError))}</div>`:''}
+    </div>
+    <form class="chat-compose" id="chatForm">
+     <textarea id="chatInput" name="message" rows="2" maxlength="1500" required aria-label="${t('chatInput')}" placeholder="${t('chatInput')}" ${S.chatBusy?'disabled':''}></textarea>
+     <button class="btn red sm" type="submit" ${S.chatBusy?'disabled':''} aria-label="${t('sendMessage')}">${ic('arrow',18)}</button>
+     <small>${t('chatPrivacyNote')}</small>
+    </form>
    </section>`:''}
    <button class="chat-launcher" type="button" data-act="toggle-chat" aria-expanded="${S.chatOpen}" aria-label="${S.chatOpen?t('closeChat'):t('openChat')}">
     ${ic('robot',20)}<span>${S.chatOpen?t('closeChat'):t('openChat')}</span>
