@@ -57,6 +57,16 @@ Object.assign(T.en,{loading:'Loading…',errGeneric:'Something went wrong. Pleas
 Object.assign(T.ar,{loading:'جارٍ التحميل…',errGeneric:'حدث خطأ. حاول مرة أخرى.',needConfig:'لم يتم إعداد Supabase. انسخ .env.example إلى .env واملأ رابط المشروع والمفتاح العام ثم أعد تشغيل npm run dev.',
  noPreview:'الدروس تُشاهد من حساب الطالب.',userCreated:'تم إنشاء المستخدم.',pwMin:'كلمة المرور 6 أحرف على الأقل.',badUsername:'اسم المستخدم: من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة.',
  videoFail:'تعذر تحميل الفيديو.',videoPlayFail:'تعذر تشغيل الفيديو. حاول مرة أخرى.',fullscreenUnsupported:'ملء الشاشة غير مدعوم في هذا المتصفح.',quizFail:'تعذر تحميل الاختبارات.',uploading:'جارٍ الرفع…',enrolledOk:'تم الاشتراك.',noChild:'لم يتم العثور على الطلاب المرتبطين. تحقق من أسماء المستخدمين.'});
+Object.assign(T.en,{
+ chatAssistant:'AI learning assistant',openChat:'Ask AI',closeChat:'Close chat',chatSetup:'Gemini setup in progress',
+ chatWelcome:'Hi! I’ll be here to help with your lessons and STEM questions.',
+ chatInput:'Chat is not connected yet',sendMessage:'Send message',chatSetupNote:'The AI connection will be added next.',
+});
+Object.assign(T.ar,{
+ chatAssistant:'مساعد التعلّم بالذكاء الاصطناعي',openChat:'اسأل الذكاء الاصطناعي',closeChat:'إغلاق المحادثة',chatSetup:'جارٍ إعداد Gemini',
+ chatWelcome:'مرحبًا! سأكون هنا لمساعدتك في دروسك وأسئلتك العلمية.',
+ chatInput:'المحادثة غير متصلة بعد',sendMessage:'إرسال الرسالة',chatSetupNote:'ستتم إضافة اتصال الذكاء الاصطناعي لاحقًا.',
+});
 
 export let lang = 'en';
 try { lang = localStorage.getItem('gt.lang') || 'en'; } catch (e) {}
