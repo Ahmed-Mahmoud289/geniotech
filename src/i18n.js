@@ -58,14 +58,20 @@ Object.assign(T.ar,{loading:'جارٍ التحميل…',errGeneric:'حدث خط
  noPreview:'الدروس تُشاهد من حساب الطالب.',userCreated:'تم إنشاء المستخدم.',pwMin:'كلمة المرور 6 أحرف على الأقل.',badUsername:'اسم المستخدم: من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة.',
  videoFail:'تعذر تحميل الفيديو.',videoPlayFail:'تعذر تشغيل الفيديو. حاول مرة أخرى.',fullscreenUnsupported:'ملء الشاشة غير مدعوم في هذا المتصفح.',quizFail:'تعذر تحميل الاختبارات.',uploading:'جارٍ الرفع…',enrolledOk:'تم الاشتراك.',noChild:'لم يتم العثور على الطلاب المرتبطين. تحقق من أسماء المستخدمين.'});
 Object.assign(T.en,{
- chatAssistant:'AI learning assistant',openChat:'Ask AI',closeChat:'Close chat',chatSetup:'Gemini setup in progress',
+ chatAssistant:'AI learning assistant',openChat:'Ask AI',closeChat:'Close chat',chatSetup:'Here to help you learn',
  chatWelcome:'Hi! I’m here to guide you throughout your learning journey. Explore, learn, and have fun with Geniotech courses!',
- chatInput:'Chat is not connected yet',sendMessage:'Send message',chatSetupNote:'The AI connection will be added next.',
+ chatInput:'Ask a question…',sendMessage:'Send message',chatPrivacyNote:'Messages go to Gemini to generate replies. Don’t share personal details; Geniotech does not save this chat.',
+ chatThinking:'Thinking…',chatRateLimit:'You’ve reached the chat limit for this hour. Please try again later.',
+ chatUnavailable:'The AI assistant is temporarily unavailable. Please try again shortly.',
+ chatFailure:'I couldn’t answer just now. Please try again.',
 });
 Object.assign(T.ar,{
- chatAssistant:'مساعد التعلّم بالذكاء الاصطناعي',openChat:'اسأل الذكاء الاصطناعي',closeChat:'إغلاق المحادثة',chatSetup:'جارٍ إعداد Gemini',
+ chatAssistant:'مساعد التعلّم بالذكاء الاصطناعي',openChat:'اسأل الذكاء الاصطناعي',closeChat:'إغلاق المحادثة',chatSetup:'أنا هنا لمساعدتك في التعلّم',
  chatWelcome:'مرحبًا! سأرشدك خلال رحلتك التعليمية. استكشف وتعلّم واستمتع بدورات جينيوتك!',
- chatInput:'المحادثة غير متصلة بعد',sendMessage:'إرسال الرسالة',chatSetupNote:'ستتم إضافة اتصال الذكاء الاصطناعي لاحقًا.',
+ chatInput:'اكتب سؤالك…',sendMessage:'إرسال الرسالة',chatPrivacyNote:'تُرسل الرسائل إلى Gemini لإنشاء الردود. لا تشارك بياناتك الشخصية؛ لا تحفظ جينيوتك هذه المحادثة.',
+ chatThinking:'جارٍ التفكير…',chatRateLimit:'وصلت إلى حد المحادثة لهذه الساعة. حاول مرة أخرى لاحقًا.',
+ chatUnavailable:'المساعد غير متاح مؤقتًا. حاول مرة أخرى بعد قليل.',
+ chatFailure:'تعذّرت الإجابة الآن. حاول مرة أخرى.',
 });
 
 export let lang = 'en';
