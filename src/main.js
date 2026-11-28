@@ -24,7 +24,7 @@ function paint() {
   else if (S.view === 'course') main = V.courseView();
   else if (S.view === 'learn' && u.role === 'student') main = learnView();
   else main = u.role === 'student' ? V.studentDash() : u.role === 'parent' ? V.parentDash() : V.staffDash();
-  $('app').innerHTML = V.topbar() + main;
+  $('app').innerHTML = V.topbar() + main + (u && S.view !== 'approve' ? V.chatWidget() : '');
   if (S.view === 'learn' && u && !S.loading) mountPlayer();
 }
 setRender(paint);
@@ -80,7 +80,8 @@ document.addEventListener('click', async e => {
         const dark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
         r.dataset.theme = dark ? 'light' : 'dark'; break;
       }
-      case 'logout': await api.signOut(); await api.loadCatalog(); go({ user: null, child: null, view: 'home' }); break;
+      case 'logout': await api.signOut(); await api.loadCatalog(); go({ user: null, child: null, view: 'home', chatOpen: false }); break;
+      case 'toggle-chat': S.chatOpen = !S.chatOpen; render(); break;
       case 'role': S.role = id; S.err = ''; render(); break;
       case 'tab': S.tab = id; S.pendDel = null; render(); break;
       case 'dash': go({ view: 'dash' }); break;
@@ -199,7 +200,11 @@ document.addEventListener('submit', async e => {
     }
   } catch (err) { fail(err); busy(false); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') V.closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (S.chatOpen) { S.chatOpen = false; render(); }
+  else V.closeModal();
+});
 
 /* ---------- start ---------- */
 (async function init() {
