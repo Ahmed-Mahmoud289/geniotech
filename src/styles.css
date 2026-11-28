@@ -195,6 +195,11 @@ html[dir="rtl"] .chat-message{border-radius:14px 14px 4px 14px}
 .chat-compose button{align-self:start;min-height:40px}
 .chat-compose small{grid-column:1/-1;color:var(--muted);font-size:.72rem}
 .chat-compose :disabled{opacity:.55;cursor:not-allowed}
+.chat-message{white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-user{margin-inline-start:auto;background:var(--navy-soft);border-color:transparent;border-radius:14px 14px 4px 14px}
+html[dir="rtl"] .chat-user{border-radius:14px 14px 14px 4px}
+.chat-assistant{margin-inline-end:auto}
+.chat-error{margin-top:.7rem;padding:.65rem .75rem;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:.85rem}
 @media(max-width:480px){.chat-widget{inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}.chat-panel{height:min(500px,calc(100dvh - 90px))}}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(8,14,26,.6);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 20px;overflow:auto}
