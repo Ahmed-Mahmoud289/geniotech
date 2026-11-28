@@ -17,6 +17,21 @@ export function topbar(){
    </div></div></header>`;
 }
 
+export function chatWidget(){
+  return `<aside class="chat-widget" aria-label="${t('chatAssistant')}">
+   ${S.chatOpen?`<section class="chat-panel" aria-labelledby="chatTitle">
+    <header class="chat-head"><div class="chat-brand"><span class="chat-avatar">${ic('robot',20)}</span><span><b id="chatTitle">${t('chatAssistant')}</b><small>${t('chatSetup')}</small></span></div>
+     <button class="chat-close" type="button" data-act="toggle-chat" aria-label="${t('closeChat')}">×</button></header>
+    <div class="chat-content"><div class="chat-message">${t('chatWelcome')}</div></div>
+    <div class="chat-compose"><textarea rows="2" disabled aria-label="${t('chatInput')}" placeholder="${t('chatInput')}"></textarea><button class="btn red sm" type="button" disabled aria-label="${t('sendMessage')}">${ic('arrow',18)}</button>
+     <small>${t('chatSetupNote')}</small></div>
+   </section>`:''}
+   <button class="chat-launcher" type="button" data-act="toggle-chat" aria-expanded="${S.chatOpen}" aria-label="${S.chatOpen?t('closeChat'):t('openChat')}">
+    ${ic('robot',20)}<span>${S.chatOpen?t('closeChat'):t('openChat')}</span>
+   </button>
+  </aside>`;
+}
+
 /* ---------- course card ---------- */
 export function courseCard(c,opts={}){
   const sid=S.user&&S.user.role==='student'?S.user.id:null;
