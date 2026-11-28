@@ -33,6 +33,20 @@ const home = () => go({ view: S.user ? 'dash' : 'home' });
 const firstTab = r => (r === 'student' ? 'my' : r === 'parent' ? 'child' : 'overview');
 function scrollAll() { setTimeout(() => { const a = $('all'); a && a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
 const fail = e => { console.error(e); toast(t('errGeneric')); };
+function refreshChatWidget(focusInput = false) {
+  const widget = document.querySelector('.chat-widget');
+  if (!widget) return;
+  widget.outerHTML = V.chatWidget();
+  const content = document.querySelector('.chat-content');
+  if (content) content.scrollTop = content.scrollHeight;
+  if (focusInput) $('chatInput')?.focus();
+}
+function trimChatHistory() {
+  const tooLong = () => S.chatMessages.reduce((size, message) => size + message.text.length, 0) > 6000;
+  while (S.chatMessages.length > 10 || tooLong() || S.chatMessages[0]?.role === 'assistant') {
+    S.chatMessages.shift();
+  }
+}
 
 /* ---------- auth ---------- */
 async function enter(profile, child) {
@@ -80,8 +94,16 @@ document.addEventListener('click', async e => {
         const dark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
         r.dataset.theme = dark ? 'light' : 'dark'; break;
       }
-      case 'logout': await api.signOut(); await api.loadCatalog(); go({ user: null, child: null, view: 'home', chatOpen: false }); break;
-      case 'toggle-chat': S.chatOpen = !S.chatOpen; render(); break;
+      case 'logout':
+        await api.signOut();
+        await api.loadCatalog();
+        go({ user: null, child: null, view: 'home', chatOpen: false, chatMessages: [], chatError: '' });
+        break;
+      case 'toggle-chat':
+        S.chatOpen = !S.chatOpen;
+        S.chatError = '';
+        refreshChatWidget(S.chatOpen);
+        break;
       case 'role': S.role = id; S.err = ''; render(); break;
       case 'tab': S.tab = id; S.pendDel = null; render(); break;
       case 'dash': go({ view: 'dash' }); break;
@@ -142,6 +164,28 @@ document.addEventListener('input', e => {
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   const busy = on => f.querySelectorAll('button[type=submit]').forEach(b => (b.disabled = on));
+  if (f.id === 'chatForm') {
+    const message = $('chatInput').value.trim();
+    if (!message || S.chatBusy) return;
+    S.chatMessages.push({ role: 'user', text: message });
+    trimChatHistory();
+    S.chatBusy = true;
+    S.chatError = '';
+    refreshChatWidget();
+    try {
+      const reply = await api.chatAssistant(S.chatMessages);
+      S.chatMessages.push({ role: 'assistant', text: reply });
+      trimChatHistory();
+    } catch (error) {
+      console.error('AI chat request failed', error);
+      S.chatError = error.message === 'rate-limit-exceeded' ? 'chatRateLimit'
+        : error.message === 'ai-chat-unavailable' ? 'chatUnavailable' : 'chatFailure';
+    } finally {
+      S.chatBusy = false;
+      refreshChatWidget(true);
+    }
+    return;
+  }
   try {
     if (f.id === 'loginForm') { busy(true); await doLogin(f); return; }
     if (f.id === 'fSignup') {
@@ -202,7 +246,7 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (S.chatOpen) { S.chatOpen = false; render(); }
+  if (S.chatOpen) { S.chatOpen = false; refreshChatWidget(); }
   else V.closeModal();
 });
 
