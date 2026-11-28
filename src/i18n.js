@@ -59,12 +59,12 @@ Object.assign(T.ar,{loading:'جارٍ التحميل…',errGeneric:'حدث خط
  videoFail:'تعذر تحميل الفيديو.',videoPlayFail:'تعذر تشغيل الفيديو. حاول مرة أخرى.',fullscreenUnsupported:'ملء الشاشة غير مدعوم في هذا المتصفح.',quizFail:'تعذر تحميل الاختبارات.',uploading:'جارٍ الرفع…',enrolledOk:'تم الاشتراك.',noChild:'لم يتم العثور على الطلاب المرتبطين. تحقق من أسماء المستخدمين.'});
 Object.assign(T.en,{
  chatAssistant:'AI learning assistant',openChat:'Ask AI',closeChat:'Close chat',chatSetup:'Gemini setup in progress',
- chatWelcome:'Hi! I’ll be here to help with your lessons and STEM questions.',
+ chatWelcome:'Hi! I’m here to guide you throughout your learning journey. Explore, learn, and have fun with Geniotech courses!',
  chatInput:'Chat is not connected yet',sendMessage:'Send message',chatSetupNote:'The AI connection will be added next.',
 });
 Object.assign(T.ar,{
  chatAssistant:'مساعد التعلّم بالذكاء الاصطناعي',openChat:'اسأل الذكاء الاصطناعي',closeChat:'إغلاق المحادثة',chatSetup:'جارٍ إعداد Gemini',
- chatWelcome:'مرحبًا! سأكون هنا لمساعدتك في دروسك وأسئلتك العلمية.',
+ chatWelcome:'مرحبًا! سأرشدك خلال رحلتك التعليمية. استكشف وتعلّم واستمتع بدورات جينيوتك!',
  chatInput:'المحادثة غير متصلة بعد',sendMessage:'إرسال الرسالة',chatSetupNote:'ستتم إضافة اتصال الذكاء الاصطناعي لاحقًا.',
 });
 
