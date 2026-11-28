@@ -203,3 +203,14 @@ export async function signupRequest(body) {
   if (data && data.error) throw new Error(data.error);
   return data;
 }
+
+export async function chatAssistant(messages) {
+  const { data, error } = await sb.functions.invoke('ai-chat', { body: { messages } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  if (!data || typeof data.reply !== 'string') throw new Error('invalid-chat-response');
+  return data.reply;
+}
